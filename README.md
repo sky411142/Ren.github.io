@@ -36,3 +36,10 @@ publish: true
 ```
 
 這個 repo 是公開的。沒寫 `publish: true` 的筆記不會出現在網站上，但 push 之後別人仍能在 repo 裡看到，不想公開的內容不要放進來。
+
+## 首頁的貓
+
+`src/wall.ts` 是 LED 點燈牆（WebGL），`src/components/Shell.astro` 是終端機。
+
+新增一隻貓：把照片和遮罩（貓是白色、背景是黑色）放進 `src/assets/cats/`，再到 `src/cats.ts` 加一筆，填頭、眼睛、耳朵、尾巴和前腳在照片上的座標。
+目前首頁顯示清單裡的第一隻，多隻切換還沒做。

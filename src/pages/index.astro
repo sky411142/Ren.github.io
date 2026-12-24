@@ -1,19 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
+import Shell from '../components/Shell.astro';
 import GameList from '../components/GameList.astro';
 import NoteList from '../components/NoteList.astro';
 import { getGames, getNotes } from '../lib';
-const games = (await getGames()).slice(0, 3);
+const games = (await getGames()).slice(0, 5);
 const notes = (await getNotes()).slice(0, 5);
 ---
 <Base>
-  <Fragment slot="intro">
-    <h1>嗨，我是 Ren</h1>
-    <p>寫程式，做小遊戲，也記下學到的東西。</p>
-  </Fragment>
-  <section><h2>小遊戲</h2><GameList games={games} /></section>
-  <section>
-    <h2>學習筆記</h2>
-    {notes.length ? <NoteList notes={notes} /> : <p>第一篇還在整理，寫好就會放上來。</p>}
-  </section>
+  <div class="desk">
+    <div>
+      <p class="lead">寫程式，做小遊戲，也記下學到的東西。窗邊那隻貓可以摸。</p>
+      <section><h2>小遊戲</h2><GameList games={games} /></section>
+      <section>
+        <h2>學習筆記</h2>
+        {notes.length ? <NoteList notes={notes} /> : <p>第一篇還在整理，寫好就會放上來。</p>}
+      </section>
+    </div>
+    <Shell />
+  </div>
 </Base>

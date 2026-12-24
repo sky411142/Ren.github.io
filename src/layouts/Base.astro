@@ -1,8 +1,7 @@
 ---
-import '@fontsource/lxgw-wenkai-tc/300.css';
+import '@fontsource/dotgothic16';
 import '../global.css';
-import Sky from '../components/Sky.astro';
-import bank from '../assets/cloud-bank.webp';
+import { cats } from '../cats';
 import { link } from '../lib';
 interface Props { title?: string; description?: string }
 const { title, description = 'Ren 的小遊戲與學習筆記' } = Astro.props;
@@ -16,24 +15,41 @@ const at = (p: string) => (Astro.url.pathname.startsWith(link(p)) ? 'page' : und
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title}｜Ren` : 'Ren'}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#1263c4" />
+    <meta name="theme-color" content="#1a100a" />
     <meta property="og:title" content={title ?? 'Ren'} />
     <meta property="og:description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
   </head>
-  <body class:list={{ home }}>
-    <Sky home={home} />
-    <header class="top wrap">
-      <a class="name" href={link('/')}>Ren</a>
-      <nav aria-label="主選單">
-        <a href={link('/games/')} aria-current={at('/games/')}>遊戲</a>
-        <a href={link('/notes/')} aria-current={at('/notes/')}>筆記</a>
-        <a href="https://github.com/sky411142">GitHub</a>
-      </nav>
-    </header>
-    <div class="intro wrap"><slot name="intro"><h1>{title}</h1></slot></div>
+  <body>
+    <div class:list={['stage', home && 'home']}>
+      {home && <canvas id="wall" role="img" aria-label="點燈牆：一隻折耳貓躺在窗邊曬夕陽，會看著你的游標，也可以摸"></canvas>}
+      <header class="wrap">
+        <a class="name" href={link('/')}>Ren</a>
+        <nav aria-label="主選單">
+          <a href={link('/games/')} aria-current={at('/games/')}>遊戲</a>
+          <a href={link('/notes/')} aria-current={at('/notes/')}>筆記</a>
+          <a href="https://github.com/sky411142">GitHub</a>
+        </nav>
+      </header>
+      {home ? <h1 class="sr">我是 Ren</h1> : <h1 class="wrap">{title}</h1>}
+      {home && <button id="motion" type="button">暫停</button>}
+    </div>
     <main class="wrap"><slot /></main>
-    <footer style={`background-image:url(${bank.src})`}><button id="motion" type="button">停住雲</button></footer>
+    {home && (
+      <script>
+        import { startWall } from '../wall';
+        import { cats } from '../cats';
+        const cv = document.querySelector<HTMLCanvasElement>('#wall')!, b = document.querySelector<HTMLButtonElement>('#motion')!;
+        startWall(cv, cats[0], '我是 Ren').catch(() => null).then((w) => {
+          (window as any).wall = w;
+          if (!w) { document.querySelector('.stage')!.classList.add('plain'); b.hidden = true; return; }
+          b.onclick = () => { b.textContent = w.pause() ? '播放' : '暫停'; };
+        });
+      </script>
+    )}
+    <style define:vars={{ shot: `url(${cats[0].photo})` }}>
+      .plain { background: #1a100a var(--shot) left center / cover; }
+    </style>
   </body>
 </html>
