@@ -1,30 +1,44 @@
 ---
-import '@fontsource/chocolate-classical-sans';
+import '@fontsource/huninn';
 import '../global.css';
-interface Props { title?: string; description?: string }
-const { title, description = '小遊戲與學習筆記' } = Astro.props;
-const here = Astro.url.pathname;
+import { link } from '../lib';
+interface Props { title?: string; description?: string; heading?: string }
+const { title, description = 'Ren 的貓咪小遊戲與學習筆記' } = Astro.props;
+const home = !title;
+const at = (p: string) => (Astro.url.pathname.startsWith(link(p)) ? 'page' : undefined);
 ---
 <!doctype html>
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title}｜sky411142` : 'sky411142'}</title>
+    <title>{title ? `${title}｜Ren` : 'Ren'}</title>
     <meta name="description" content={description} />
-    <meta property="og:title" content={title ?? 'sky411142'} />
+    <meta name="theme-color" content="#f08674" />
+    <meta property="og:title" content={title ?? 'Ren'} />
     <meta property="og:description" content={description} />
-    <link rel="canonical" href={new URL(here, Astro.site)} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
   </head>
   <body>
-    <header class="top">
-      <a class="name" href="/">sky411142</a>
-      <nav aria-label="主選單">
-        <a href="/games/" aria-current={here.startsWith('/games') ? 'page' : undefined}>遊戲</a>
-        <a href="/notes/" aria-current={here.startsWith('/notes') ? 'page' : undefined}>筆記</a>
-      </nav>
-    </header>
-    <main><slot /></main>
+    <div class:list={['roof', home && 'home']}>
+      <canvas id="scene" data-still={home ? undefined : ''} aria-hidden="true"></canvas>
+      <header class="wrap">
+        <a class="name" href={link('/')}>Ren</a>
+        <nav aria-label="主選單">
+          <a href={link('/games/')} aria-current={at('/games/')}>遊戲</a>
+          <a href={link('/notes/')} aria-current={at('/notes/')}>筆記</a>
+          <a href="https://github.com/sky411142">GitHub</a>
+        </nav>
+      </header>
+      <div class="wrap intro"><slot name="intro"><h1>{title}</h1></slot></div>
+      {home && <button id="motion" type="button">暫停動畫</button>}
+    </div>
+    <main><div class="wrap"><slot /></div></main>
+    <script>
+      import { startScene } from '../scene';
+      const cv = document.querySelector<HTMLCanvasElement>('#scene')!;
+      startScene(cv, 'still' in cv.dataset, document.querySelector<HTMLButtonElement>('#motion'));
+    </script>
   </body>
 </html>

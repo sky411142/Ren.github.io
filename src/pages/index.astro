@@ -1,52 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
-import Window from '../components/Window.astro';
-import Cat from '../components/Cat.astro';
-import { getGames, getNotes, day } from '../lib';
-const games = (await getGames()).slice(0, 3);
+import GameWindow from '../components/GameWindow.astro';
+import NoteList from '../components/NoteList.astro';
+import { getGames, getNotes, link } from '../lib';
+const games = await getGames();
 const notes = (await getNotes()).slice(0, 5);
 ---
 <Base>
-  <h1><span>寫程式，</span><span>也做貓咪小遊戲</span></h1>
-  <p>這裡放我做的小遊戲，還有平常整理的學習筆記。挑一扇窗進去。</p>
-
-  <div class="facade">
-    <a href="/games/"><Window grille="fan" glass="#f2b632" /><span>遊戲</span></a>
-    <a href="/notes/"><Window grille="hills" glass="#7fbdd6" /><span>筆記</span></a>
-    <a href="https://github.com/sky411142"><Window grille="diamond" glass="#d9798a" /><span>GitHub</span></a>
-    <div class="walk"><Cat /></div>
+  <Fragment slot="intro">
+    <h1>嗨，我是 Ren</h1>
+    <p>我寫程式，也做貓咪小遊戲。點一下畫面，貓會跳。</p>
+    {games[0] && <a class="button" href={link(games[0].data.url)}>玩{games[0].data.title}</a>}
+  </Fragment>
+  <div class="stack">
+    <h2>小遊戲</h2>
+    {games.slice(0, 3).map((game) => <GameWindow game={game} />)}
+    <section class:list={['window', notes.length > 0 && 'lit']}>
+      <h2>學習筆記</h2>
+      {notes.length ? <NoteList notes={notes} /> : <p>這扇窗還沒亮燈，第一篇筆記整理好就會放上來。</p>}
+    </section>
   </div>
-
-  {games.length > 0 && (
-    <section>
-      <h2>最新遊戲</h2>
-      <ul class="list">
-        {games.map((g) => <li><a href={g.data.url}>{g.data.title}</a><p>{g.data.summary}</p></li>)}
-      </ul>
-    </section>
-  )}
-  {notes.length > 0 && (
-    <section>
-      <h2>最新筆記</h2>
-      <ul class="list">
-        {notes.map((n) => <li><a href={`/notes/${n.id}/`}>{n.data.title}</a> <time datetime={day(n.data.date)}>{day(n.data.date)}</time></li>)}
-      </ul>
-    </section>
-  )}
 </Base>
-
-<style>
-  h1 span { display: inline-block; }
-  .facade { --at: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-block: 2.5rem 3.5rem; }
-  .facade a { display: grid; justify-items: center; text-decoration: none; color: var(--ink); font: 1.35rem var(--display); }
-  .facade a :global(svg) { width: 78%; display: block; }
-  .facade a span { width: 100%; text-align: center; border-top: 14px solid var(--ledge); padding-top: .7rem; }
-  .facade a:is(:hover, :focus-visible) span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .3em; }
-  .facade:has(a:nth-child(2):is(:hover, :focus-visible)) { --at: 1; }
-  .facade:has(a:nth-child(3):is(:hover, :focus-visible)) { --at: 2; }
-  /* 貓坐在窗台上，走到你指的那扇窗 */
-  .walk { position: absolute; left: 0; top: 0; width: calc(100% / 3); pointer-events: none; transform: translateX(calc(var(--at) * 100%)); transition: transform .7s cubic-bezier(.45, .05, .3, 1); }
-  .walk::before { content: ''; display: block; width: 78%; aspect-ratio: 200 / 250; }
-  .walk :global(.cat) { position: absolute; bottom: 0; right: 4%; width: 44%; }
-  @media (prefers-reduced-motion: reduce) { .walk { transition: none; } }
-</style>

@@ -1,4 +1,4 @@
-# sky411142.github.io
+# Ren 的個人網站
 
 用 [Astro](https://astro.build) 做的個人網站，push 到 `main` 後由 GitHub Actions 部署到 GitHub Pages。
 
@@ -18,7 +18,7 @@ npm run build   # 輸出到 dist/
 title: 遊戲名稱
 summary: 一句話介紹
 date: 2026-12-24
-url: /play/<名稱>/
+url: /play/<名稱>/   # 或完整網址
 ---
 ```
 

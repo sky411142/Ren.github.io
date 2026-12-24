@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getNotes, day } from '../../lib';
+import NoteList from '../../components/NoteList.astro';
+import { getNotes } from '../../lib';
 const notes = await getNotes();
 ---
 <Base title="筆記" description="學習筆記">
-  <h1>筆記</h1>
-  {notes.length === 0
-    ? <p>還沒有公開的筆記。整理好的會放在這裡。</p>
-    : <ul class="list">{notes.map((n) => <li><a href={`/notes/${n.id}/`}>{n.data.title}</a> <time datetime={day(n.data.date)}>{day(n.data.date)}</time>{n.data.summary && <p>{n.data.summary}</p>}</li>)}</ul>}
+  <section class:list={['window', notes.length > 0 && 'lit']}>
+    {notes.length ? <NoteList notes={notes} /> : <p>還沒有公開的筆記，第一篇整理好就會放上來。</p>}
+  </section>
 </Base>
