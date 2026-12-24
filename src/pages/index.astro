@@ -1,23 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
-import GameWindow from '../components/GameWindow.astro';
+import GameList from '../components/GameList.astro';
 import NoteList from '../components/NoteList.astro';
-import { getGames, getNotes, link } from '../lib';
-const games = await getGames();
+import { getGames, getNotes } from '../lib';
+const games = (await getGames()).slice(0, 3);
 const notes = (await getNotes()).slice(0, 5);
 ---
 <Base>
   <Fragment slot="intro">
     <h1>嗨，我是 Ren</h1>
-    <p>我寫程式，也做貓咪小遊戲。點一下畫面，貓會跳。</p>
-    {games[0] && <a class="button" href={link(games[0].data.url)}>玩{games[0].data.title}</a>}
+    <p>寫程式，做小遊戲，也記下學到的東西。</p>
   </Fragment>
-  <div class="stack">
-    <h2>小遊戲</h2>
-    {games.slice(0, 3).map((game) => <GameWindow game={game} />)}
-    <section class:list={['window', notes.length > 0 && 'lit']}>
-      <h2>學習筆記</h2>
-      {notes.length ? <NoteList notes={notes} /> : <p>這扇窗還沒亮燈，第一篇筆記整理好就會放上來。</p>}
-    </section>
-  </div>
+  <section><h2>小遊戲</h2><GameList games={games} /></section>
+  <section>
+    <h2>學習筆記</h2>
+    {notes.length ? <NoteList notes={notes} /> : <p>第一篇還在整理，寫好就會放上來。</p>}
+  </section>
 </Base>

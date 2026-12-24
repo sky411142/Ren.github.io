@@ -2,7 +2,7 @@
 import { link, day } from '../lib';
 const { notes } = Astro.props;
 ---
-<ul class="notes">
+<ul class="list">
   {notes.map((n: any) => (
     <li><a href={link(`/notes/${n.id}/`)}>{n.data.title}</a> <time datetime={day(n.data.date)}>{day(n.data.date)}</time>{n.data.summary && <p>{n.data.summary}</p>}</li>
   ))}

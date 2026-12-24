@@ -5,7 +5,5 @@ import { getNotes } from '../../lib';
 const notes = await getNotes();
 ---
 <Base title="筆記" description="學習筆記">
-  <section class:list={['window', notes.length > 0 && 'lit']}>
-    {notes.length ? <NoteList notes={notes} /> : <p>還沒有公開的筆記，第一篇整理好就會放上來。</p>}
-  </section>
+  {notes.length ? <NoteList notes={notes} /> : <p>第一篇還在整理，寫好就會放上來。</p>}
 </Base>

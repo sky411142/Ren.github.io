@@ -1,0 +1,7 @@
+---
+import { link } from '../lib';
+const { games } = Astro.props;
+---
+<ul class="list">
+  {games.map((g: any) => <li><a href={link(g.data.url)}>{g.data.title}</a><p>{g.data.summary}</p></li>)}
+</ul>

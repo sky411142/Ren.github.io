@@ -1,9 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import GameWindow from '../../components/GameWindow.astro';
+import GameList from '../../components/GameList.astro';
 import { getGames } from '../../lib';
 const games = await getGames();
 ---
-<Base title="遊戲" description="可以直接在瀏覽器玩的小遊戲">
-  <div class="stack">{games.map((game) => <GameWindow game={game} />)}</div>
-</Base>
+<Base title="遊戲" description="可以直接在瀏覽器玩的小遊戲"><GameList games={games} /></Base>
