@@ -1,0 +1,17 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getNotes, day } from '../../lib';
+export async function getStaticPaths() {
+  return (await getNotes()).map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+const { note } = Astro.props;
+const { Content } = await render(note);
+---
+<Base title={note.data.title} description={note.data.summary}>
+  <article>
+    <h1>{note.data.title}</h1>
+    <time datetime={day(note.data.date)}>{day(note.data.date)}</time>
+    <Content />
+  </article>
+</Base>

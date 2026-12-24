@@ -1,0 +1,25 @@
+---
+// 點陣貓：O 外框、G 毛、S 條紋、W 白、E 眼、P 鼻
+const art = [
+  '..O.....O.......',
+  '.OGO...OGO......',
+  '.OGGOOOGGO......',
+  '.OGSGSGSGO......',
+  '.OGEGGGEGO......',
+  '.OGGWPWGGO....O.',
+  '..OGWWWGO....OGO',
+  '...OOOOOO....OSO',
+  '..OGWWGGSO...OGO',
+  '..OGWWGGGSO..OSO',
+  '..OGWWGSGGO.OGO.',
+  '..OGWGGGSGOOSO..',
+  '..OGWOGGGGOGO...',
+  '..OWWOWWGGOO....',
+  '..OOOOOOOOO.....',
+];
+const fill: Record<string, string> = { O: '#13261f', G: '#9aa5a0', S: '#5b6963', W: '#fff', E: '#f2b632', P: '#d9798a' };
+const px = art.flatMap((row, y) => [...row].map((c, x) => ({ c, x, y }))).filter((p) => fill[p.c]);
+---
+<svg class="cat" viewBox="0 0 16 15" shape-rendering="crispEdges" aria-hidden="true">
+  {px.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={fill[p.c]} />)}
+</svg>

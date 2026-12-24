@@ -1,0 +1,41 @@
+---
+// 一扇鐵窗花。三種花樣對應三個去處。
+interface Props { grille: 'fan' | 'hills' | 'diamond'; glass: string }
+const { grille, glass } = Astro.props;
+---
+<svg viewBox="0 0 200 250" aria-hidden="true">
+  <rect x="6" y="6" width="188" height="238" fill="#f4f8f5" />
+  <rect x="18" y="18" width="164" height="214" fill={glass} />
+  <path d="M100 18V232" stroke="#f4f8f5" stroke-width="8" />
+  <g fill="none" stroke="#1d5140" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 18H182V232H18Z" />
+    {[45.3, 72.7, 127.3, 154.7].map((x) => <path d={`M${x} 18V232`} opacity=".9" />)}
+    {grille === 'fan' && [70, 180].map((y) => (
+      <Fragment>
+        <circle cx="100" cy={y} r="46" fill={glass} />
+        <circle cx="100" cy={y} r="8" fill="#1d5140" />
+        {[0, 60, 120, 180, 240, 300].map((a) => (
+          <path d={`M100 ${y}c4 -22 24 -24 30 -36`} transform={`rotate(${a} 100 ${y})`} />
+        ))}
+      </Fragment>
+    ))}
+    {grille === 'hills' && (
+      <Fragment>
+        <path d="M18 170L66 98L98 146L128 110L182 180V232H18Z" fill={glass} />
+        <path d="M50 122L66 134L80 119" />
+        <path d="M18 196q20 -16 41 0t41 0t41 0t41 0M18 214q20 -16 41 0t41 0t41 0t41 0" />
+        <circle cx="136" cy="62" r="20" fill="#f4f8f5" />
+      </Fragment>
+    )}
+    {grille === 'diamond' && [53, 125, 197].map((y) => (
+      <Fragment>
+        {[59, 141].map((x) => (
+          <Fragment>
+            <path d={`M${x} ${y - 35}L${x + 40} ${y}L${x} ${y + 35}L${x - 40} ${y}Z`} fill={glass} />
+            <path d={`M${x} ${y - 15}L${x + 17} ${y}L${x} ${y + 15}L${x - 17} ${y}Z`} />
+          </Fragment>
+        ))}
+      </Fragment>
+    ))}
+  </g>
+</svg>
