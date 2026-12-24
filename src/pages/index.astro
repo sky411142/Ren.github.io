@@ -1,22 +1,76 @@
 ---
 import Base from '../layouts/Base.astro';
-import Shell from '../components/Shell.astro';
-import GameList from '../components/GameList.astro';
-import NoteList from '../components/NoteList.astro';
-import { getGames, getNotes } from '../lib';
-const games = (await getGames()).slice(0, 5);
-const notes = (await getNotes()).slice(0, 5);
+import { getGames, getNotes, link } from '../lib';
+import { photos } from '../photos';
+const games = await getGames();
+const notes = await getNotes();
+const topics = [{ id: 'ai', name: 'AI 技術與工具', c: '#cfe0c6' }, { id: 'clip', name: '文章筆記', c: '#f6cd63' }, { id: 'security', name: '資安與 kernel', c: '#f4bfb2' }];
+const count = (id: string) => notes.filter((n) => n.data.tags.includes(id)).length;
 ---
-<Base>
-  <div class="desk">
-    <div>
-      <p class="lead">寫程式，做小遊戲，也記下學到的東西。窗邊那隻貓可以摸。</p>
-      <section><h2>小遊戲</h2><GameList games={games} /></section>
-      <section>
-        <h2>學習筆記</h2>
-        {notes.length ? <NoteList notes={notes} /> : <p>第一篇還在整理，寫好就會放上來。</p>}
-      </section>
-    </div>
-    <Shell />
-  </div>
+<Base game>
+  <h1 class="sr">Ren 和 Woomi 的家</h1>
+  <canvas id="home" role="img" aria-label="手繪風的家，銀色虎斑折耳貓 Woomi 可以在裡面走動"></canvas>
+
+  <header class="bar">
+    <button class="tab" data-go="home" type="button">Ren</button>
+    <nav aria-label="帶 Woomi 去"><button class="tab" data-go="games" type="button">小遊戲</button><button class="tab" data-go="gkb" type="button">GKB</button><button class="tab" data-go="woomi" type="button">Woomi</button></nav>
+  </header>
+
+  <section class="zone" data-zone="home" aria-label="窗邊"><div class="card">
+    <h2>嗨，我是 Ren</h2>
+    <p>牠是 Woomi，帶牠到各個房間逛逛。</p>
+    <dl class="how keys"><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>走路</dd><dt><kbd>空白鍵</kbd></dt><dd>跳</dd><dt><kbd>↓</kbd></dt><dd>洗臉，再按一次睡覺</dd><dt><kbd>滑鼠</kbd></dt><dd>Woomi 會追過來</dd></dl>
+    <p class="fingers">用下面的按鈕走和跳，或點一個地方，Woomi 就會過去。</p>
+  </div></section>
+
+  <section class="zone" data-zone="games" aria-label="小遊戲"><div class="card">
+    <h2>想玩什麼？</h2>
+    <ul class="opts">{games.slice(0, 4).map((g) => <li><a class="opt" href={link(g.data.url)}>{g.data.title}<small>開始玩</small></a></li>)}{games.length > 4 && <li><a class="opt" style="--c:#fff" href={link('/games/')}>全部遊戲</a></li>}</ul>
+  </div></section>
+
+  <section class="zone" data-zone="gkb" aria-label="GKB"><div class="card">
+    <h2>翻哪一櫃？</h2>
+    <ul class="opts">{topics.map((t) => <li><a class="opt" style={`--c:${t.c}`} href={link(`/notes/#${t.id}`)}>{t.name}<small>{count(t.id) ? `${count(t.id)} 篇` : '整理中'}</small></a></li>)}</ul>
+  </div></section>
+
+  <section class="zone" data-zone="woomi" aria-label="Woomi 的遊樂間"><div class="card">
+    <h2>陪 Woomi 玩</h2>
+    <ul class="opts two">
+      <li><button class="opt" type="button" data-toy="wand" aria-pressed="false">逗貓棒</button></li>
+      <li><button class="opt" style="--c:#f4bfb2" type="button" data-toy="yarn" aria-pressed="false">毛線球</button></li>
+      <li><button class="opt" style="--c:#cfe0c6" type="button" id="snack">給點心</button></li>
+      <li><button class="opt" style="--c:#c3e0ea" type="button" id="album">照片牆</button></li>
+    </ul>
+  </div></section>
+
+  <div class="pad" aria-hidden="true"><div><button type="button" data-key="ArrowLeft" tabindex="-1">左</button><button type="button" data-key="ArrowRight" tabindex="-1">右</button></div><div><button type="button" data-key="ArrowDown" tabindex="-1">休息</button><button type="button" data-key=" " tabindex="-1">跳</button></div></div>
+
+  <dialog id="photos" aria-labelledby="pt">
+    <div class="dtop"><h2 id="pt">Woomi 的照片牆</h2><button class="tab" type="button" id="shut">關閉</button></div>
+    <div class="photos">{photos.map((p) => <figure><img src={p.src} width={p.width} height={p.height} alt={p.alt} loading="lazy" /><figcaption>{p.note}</figcaption></figure>)}</div>
+  </dialog>
+  <noscript><p style="position:fixed;inset:auto 1rem 1rem"><a href={link('/games/')}>小遊戲</a> <a href={link('/notes/')}>GKB</a></p></noscript>
 </Base>
+<script>
+  import { startGame, type Zone } from '../game/main';
+  import { photos } from '../photos';
+  const q = (s: string) => document.querySelector<HTMLElement>(s)!, el = (id: string) => q(`[data-zone=${id}]`);
+  const zones: Zone[] = [
+    { id: 'home', x0: 40, x1: 900, ax: 792, ay: 170, el: el('home') },
+    { id: 'games', x0: 985, x1: 1940, ax: 1775, ay: 196, el: el('games') },
+    { id: 'gkb', x0: 2035, x1: 2965, ax: 2745, ay: 196, el: el('gkb') },
+    { id: 'woomi', x0: 3065, x1: 4500, ax: 3625, ay: 196, el: el('woomi') },
+  ];
+  const cv = q('#home') as HTMLCanvasElement;
+  startGame(cv, zones, photos[0].src, location.hash.slice(1)).then((game) => {
+    (window as any).woomi = game;
+    const done = (e: MouseEvent) => { if (e.detail) (e.currentTarget as HTMLElement).blur(); };
+    document.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', (e) => { game.go(b.dataset.go!); done(e); }));
+    const toys = document.querySelectorAll<HTMLElement>('[data-toy]');
+    toys.forEach((b) => b.addEventListener('click', (e) => { const k = game.toy(b.dataset.toy as 'wand' | 'yarn'); toys.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.toy === k))); done(e); }));
+    q('#snack').addEventListener('click', (e) => { game.snack(); toys.forEach((x) => x.setAttribute('aria-pressed', 'false')); done(e); });
+  });
+  const d = q('#photos') as HTMLDialogElement;
+  q('#album').addEventListener('click', () => d.showModal()); q('#shut').addEventListener('click', () => d.close());
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+</script>

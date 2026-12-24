@@ -1,55 +1,30 @@
 ---
-import '@fontsource/dotgothic16';
+import '@fontsource/lxgw-marker-gothic';
 import '../global.css';
-import { cats } from '../cats';
 import { link } from '../lib';
-interface Props { title?: string; description?: string }
-const { title, description = 'Ren 的小遊戲與學習筆記' } = Astro.props;
-const home = !title;
+interface Props { title?: string; description?: string; game?: boolean }
+const { title, description = 'Ren 的小遊戲與學習筆記，由 Woomi 帶路', game = false } = Astro.props;
 const at = (p: string) => (Astro.url.pathname.startsWith(link(p)) ? 'page' : undefined);
 ---
 <!doctype html>
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title}｜Ren` : 'Ren'}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title ? `${title}｜Ren` : 'Ren 和 Woomi 的家'}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#1a100a" />
-    <meta property="og:title" content={title ?? 'Ren'} />
+    <meta name="theme-color" content="#f5ead4" />
+    <meta property="og:title" content={title ?? 'Ren 和 Woomi 的家'} />
     <meta property="og:description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
   </head>
-  <body>
-    <div class:list={['stage', home && 'home']}>
-      {home && <canvas id="wall" role="img" aria-label="點燈牆：一隻折耳貓躺在窗邊曬夕陽，會看著你的游標，也可以摸"></canvas>}
-      <header class="wrap">
-        <a class="name" href={link('/')}>Ren</a>
-        <nav aria-label="主選單">
-          <a href={link('/games/')} aria-current={at('/games/')}>遊戲</a>
-          <a href={link('/notes/')} aria-current={at('/notes/')}>筆記</a>
-          <a href="https://github.com/sky411142">GitHub</a>
-        </nav>
-      </header>
-      {home ? <h1 class="sr">我是 Ren</h1> : <h1 class="wrap">{title}</h1>}
-      {home && <button id="motion" type="button">暫停</button>}
-    </div>
-    <main class="wrap"><slot /></main>
-    {home && (
-      <script>
-        import { startWall } from '../wall';
-        import { cats } from '../cats';
-        const cv = document.querySelector<HTMLCanvasElement>('#wall')!, b = document.querySelector<HTMLButtonElement>('#motion')!;
-        startWall(cv, cats[0], '我是 Ren').catch(() => null).then((w) => {
-          (window as any).wall = w;
-          if (!w) { document.querySelector('.stage')!.classList.add('plain'); b.hidden = true; return; }
-          b.onclick = () => { b.textContent = w.pause() ? '播放' : '暫停'; };
-        });
-      </script>
+  <body class:list={[game ? 'game' : 'sheet']}>
+    {game ? <slot /> : (
+      <Fragment>
+        <header><a class="tab" href={link('/')}>回到 Woomi 的家</a><nav aria-label="主選單"><a class="tab" href={link('/games/')} aria-current={at('/games/')}>小遊戲</a><a class="tab" href={link('/notes/')} aria-current={at('/notes/')}>GKB</a></nav></header>
+        <main><h1>{title}</h1><slot /></main>
+      </Fragment>
     )}
-    <style define:vars={{ shot: `url(${cats[0].photo})` }}>
-      .plain { background: #1a100a var(--shot) left center / cover; }
-    </style>
   </body>
 </html>

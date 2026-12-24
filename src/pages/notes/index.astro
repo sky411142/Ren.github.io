@@ -3,7 +3,9 @@ import Base from '../../layouts/Base.astro';
 import NoteList from '../../components/NoteList.astro';
 import { getNotes } from '../../lib';
 const notes = await getNotes();
+const topics = [['ai', 'AI 技術與工具'], ['clip', '文章筆記'], ['security', '資安與 kernel']];
 ---
-<Base title="筆記" description="學習筆記">
-  {notes.length ? <NoteList notes={notes} /> : <p>第一篇還在整理，寫好就會放上來。</p>}
+<Base title="GKB" description="學習筆記">
+  {topics.map(([id, name]) => { const list = notes.filter((n) => n.data.tags.includes(id)); return <section id={id}><h2>{name}</h2>{list.length ? <NoteList notes={list} /> : <p>還在整理，寫好就會放上來。</p>}</section>; })}
 </Base>
+<style>section { margin-top: 2rem; }</style>

@@ -30,16 +30,19 @@ url: /play/<名稱>/   # 或完整網址
 ---
 title: 筆記標題
 date: 2026-12-24
-tags: [linux]
+tags: [ai]
 publish: true
 ---
 ```
 
 這個 repo 是公開的。沒寫 `publish: true` 的筆記不會出現在網站上，但 push 之後別人仍能在 repo 裡看到，不想公開的內容不要放進來。
 
-## 首頁的貓
+## Woomi 的家（首頁）
 
-`src/wall.ts` 是 LED 點燈牆（WebGL），`src/components/Shell.astro` 是終端機。
+- `src/game/cat.ts`：Woomi 的外觀與動作
+- `src/game/scene.ts`：四個房間的家具，以及可以站上去的平台 `plats`
+- `src/game/main.ts`：操作、追逐、玩具、鏡頭
+- `src/pages/index.astro`：每個區域的選單與範圍
+- `src/photos.ts`：照片牆，加照片就加一行（會公開）
 
-新增一隻貓：把照片和遮罩（貓是白色、背景是黑色）放進 `src/assets/cats/`，再到 `src/cats.ts` 加一筆，填頭、眼睛、耳朵、尾巴和前腳在照片上的座標。
-目前首頁顯示清單裡的第一隻，多隻切換還沒做。
+筆記的 `tags` 決定放在 GKB 的哪一櫃：`ai`、`clip`、`security`。

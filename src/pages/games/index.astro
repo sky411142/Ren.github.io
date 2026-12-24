@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import GameList from '../../components/GameList.astro';
-import { getGames } from '../../lib';
+import { getGames, link } from '../../lib';
 const games = await getGames();
 ---
-<Base title="遊戲" description="可以直接在瀏覽器玩的小遊戲"><GameList games={games} /></Base>
+<Base title="小遊戲" description="可以直接在瀏覽器玩的小遊戲">
+  <ul class="list">{games.map((g) => <li><a href={link(g.data.url)}>{g.data.title}</a><p>{g.data.summary}</p></li>)}</ul>
+</Base>
