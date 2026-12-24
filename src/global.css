@@ -68,3 +68,9 @@ time { font-size: .95rem; }
 article :is(h2, h3) { margin: 1.8em 0 .5em; } article h2 { font-size: 1.6rem; } article h3 { font-size: 1.3rem; }
 article :is(img, table) { max-width: 100%; } article pre { padding: 1rem; overflow-x: auto; font-size: .92rem; line-height: 1.6; border-radius: 3px; } article :not(pre) > code { background: #f5ead4; padding: .1em .35em; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none !important; } }
+article { overflow-wrap: anywhere; }
+article table { display: block; overflow-x: auto; border-collapse: collapse; margin-block: 1.2rem; }
+article :is(th, td) { border: 2px solid var(--navy); padding: .45rem .75rem; text-align: left; vertical-align: top; min-width: 6.5rem; overflow-wrap: normal; }
+article th { background: var(--sun); font-weight: 600; }
+article li + li { margin-top: .5rem; }
+article :is(ul, ol) { padding-left: 1.3rem; }

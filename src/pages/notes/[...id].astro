@@ -1,16 +1,20 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getNotes, day } from '../../lib';
+import { getNotes, day, link } from '../../lib';
 export async function getStaticPaths() {
   return (await getNotes()).map((note) => ({ params: { id: note.id }, props: { note } }));
 }
 const { note } = Astro.props;
 const { Content } = await render(note);
+const names: Record<string, string> = { ai: 'AI 技術與工具', clip: '文章筆記', security: '資安與 kernel' };
+const tag = note.data.tags.find((t) => names[t]);
 ---
 <Base title={note.data.title} description={note.data.summary}>
   <article>
-    <time datetime={day(note.data.date)}>{day(note.data.date)}</time>
+    <p class="meta"><time datetime={day(note.data.date)}>更新於 {day(note.data.date)}</time>{tag && <a href={link(`/notes/#${tag}`)}>{names[tag]}</a>}</p>
     <Content />
+    {tag && tag !== 'clip' && <p class="meta">動態整理自我的每日筆記，細節請以官方公告為準。</p>}
   </article>
 </Base>
+<style>.meta { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .95rem; margin: 0 0 1.5rem; } article > .meta:last-child { margin: 2.5rem 0 0; }</style>

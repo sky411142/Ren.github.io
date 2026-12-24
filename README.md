@@ -46,3 +46,12 @@ publish: true
 - `src/photos.ts`：照片牆，加照片就加一行（會公開）
 
 筆記的 `tags` 決定放在 GKB 的哪一櫃：`ai`、`clip`、`security`。
+
+## 從 personal-gkb 更新筆記
+
+```bash
+python3 scripts/sync-gkb.py ../personal-gkb
+git diff src/content/notes   # 公開前先看一遍
+```
+
+只會公開腳本裡 `PUBLIC` 列出的檔案。
